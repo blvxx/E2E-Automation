@@ -68,6 +68,20 @@ npm run test:report
 
 JavaScript · HTML · CSS · localStorage · Playwright · GitHub Actions
 
+## Additional project: Workboard SPA
+
+**[Live Workboard demo](https://blvxx.github.io/E2E-Automation/taskboard-spa/)** · **[Source and test design](./taskboard-spa-src/)**
+
+A React + TypeScript task-management workspace used as a separate frontend/E2E case study.
+
+- Four workflow stages with task create/edit/delete and status transitions.
+- Project, assignee, priority, due-date and tag filters.
+- Board and list views, browser-local persistence and JSON export.
+- 12 Vitest domain tests and 6 Chromium Playwright browser scenarios.
+- GitHub Actions type-checks, runs unit and browser tests, builds the production bundle and publishes the static demo under `/taskboard-spa/`.
+
+The application is a frontend-only demo. It has no backend, authentication, cross-device sync or server-side storage; sample users and tasks are fictional.
+
 ## Project boundaries
 
 This is an independent portfolio practice project, not a commercial client delivery. It demonstrates test design, accessibility improvements, browser automation and reporting; it is not presented as a production task-management service.
