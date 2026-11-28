@@ -5,7 +5,7 @@
 
 A small browser-based task tracker used as a QA case study. The repository contains the application, automated regression checks, manual test design, a recorded execution report and resolved accessibility bug examples.
 
-**[Live application](https://blvxx.github.io/playwright-qa-lab/)** · **[Latest CI runs](https://github.com/blvxx/playwright-qa-lab/actions)** · **[Test execution report](docs/test-execution-report.md)**
+**[Live application](https://blvxx.github.io/E2E-Automation/)** · **[Latest CI runs](https://github.com/blvxx/E2E-Automation/actions)** · **[Test execution report](docs/test-execution-report.md)**
 
 ## Application behavior
 
@@ -33,7 +33,7 @@ Playwright currently contains **11 end-to-end scenarios**:
 | Accessibility | Accessible names and semantic label interaction |
 | Storage resilience | Recovery from malformed saved data |
 
-The latest verified GitHub Actions run passed **11/11 tests** on 23 November 2026: [view successful CI run](https://github.com/blvxx/playwright-qa-lab/actions/runs/45155393340).
+The latest verified GitHub Actions run passed **11/11 tests** on 23 November 2026: [view successful CI run](https://github.com/blvxx/E2E-Automation/actions/runs/45155393340).
 
 ## Manual QA evidence
 
