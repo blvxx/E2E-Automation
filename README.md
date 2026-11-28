@@ -35,7 +35,7 @@ Playwright currently contains **11 end-to-end scenarios**:
 | Accessibility | Accessible names and semantic label interaction |
 | Storage resilience | Recovery from malformed saved data |
 
-The latest verified GitHub Actions run passed **11/11 tests** on 23 November 2026: [view successful CI run](https://github.com/blvxx/E2E-Automation/actions/runs/45155393340).
+The latest verified GitHub Actions run passed **11/11 tests** on 28 November 2026: [view successful CI run](https://github.com/blvxx/E2E-Automation/actions/runs/46153463964).
 
 ## Manual QA evidence
 
