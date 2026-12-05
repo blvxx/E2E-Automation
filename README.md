@@ -1,7 +1,7 @@
 # E2E Automation — Playwright UI Regression & Workboard
 
 <!-- PROFILE_CARD_START -->
-<!-- Shared personal card will be added after the final image is supplied. Planned path: assets/profile-card.png -->
+<!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
 <!-- PROFILE_CARD_END -->
 
 > **Portfolio navigation:** the employer-facing overview is the [single career portfolio](https://blvxx.github.io/portfolio/). This repository is supporting evidence for browser automation, test design, accessibility and CI; it is not a separate employer portfolio.
