@@ -1,5 +1,5 @@
+const taskForm = document.getElementById('taskForm');
 const taskInput = document.getElementById('taskInput');
-const addBtn = document.getElementById('addBtn');
 const taskList = document.getElementById('taskList');
 const emptyState = document.getElementById('emptyState');
 const footer = document.getElementById('footer');
@@ -7,14 +7,28 @@ const taskCount = document.getElementById('taskCount');
 const clearCompletedBtn = document.getElementById('clearCompletedBtn');
 
 const STORAGE_KEY = 'tasks';
+const MAX_TASKS = 1000;
+const MAX_TASK_LENGTH = 160;
+const MAX_STORAGE_CHARACTERS = 2_000_000;
 
 function loadTasks() {
     try {
-        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        if (!Array.isArray(stored)) return [];
-        return stored.filter(
-            (task) => task && typeof task.text === 'string' && typeof task.completed === 'boolean'
-        );
+        const raw = localStorage.getItem(STORAGE_KEY) || '[]';
+        if (raw.length > MAX_STORAGE_CHARACTERS) return [];
+
+        const stored = JSON.parse(raw);
+        if (!Array.isArray(stored) || stored.length > MAX_TASKS) return [];
+
+        return stored.flatMap((task) => {
+            if (!task || typeof task !== 'object' || Array.isArray(task)) return [];
+            if (typeof task.text !== 'string' || typeof task.completed !== 'boolean') return [];
+
+            const text = task.text.trim();
+            if (!text || text.length > MAX_TASK_LENGTH) return [];
+
+            // Keep only the fields supported by this application.
+            return [{ text, completed: task.completed }];
+        });
     } catch {
         return [];
     }
@@ -28,6 +42,17 @@ function saveTasks() {
     } catch (error) {
         console.error('Could not save tasks to local storage:', error);
     }
+}
+
+function formatActiveTaskCount(count) {
+    const forms = {
+        one: 'активная задача',
+        few: 'активные задачи',
+        many: 'активных задач',
+        other: 'активных задач',
+    };
+    const pluralCategory = new Intl.PluralRules('ru').select(count);
+    return `${count} ${forms[pluralCategory] || forms.other}`;
 }
 
 function updateUI() {
@@ -69,12 +94,13 @@ function updateUI() {
     });
 
     const activeTasks = tasks.filter((task) => !task.completed).length;
-    taskCount.textContent = `${activeTasks} активных`;
+    taskCount.textContent = formatActiveTaskCount(activeTasks);
 }
 
 function addTask() {
     const text = taskInput.value.trim();
     if (!text) return;
+    if (text.length > MAX_TASK_LENGTH || tasks.length >= MAX_TASKS) return;
 
     tasks.push({ text, completed: false });
     taskInput.value = '';
@@ -88,6 +114,9 @@ function toggleTask(index) {
     tasks[index].completed = !tasks[index].completed;
     saveTasks();
     updateUI();
+
+    // Re-rendering replaces the old checkbox node; return focus to its new counterpart.
+    document.getElementById(`task-${index}`)?.focus();
 }
 
 function deleteTask(index) {
@@ -95,6 +124,14 @@ function deleteTask(index) {
     tasks.splice(index, 1);
     saveTasks();
     updateUI();
+
+    // Focus the next task's delete control, or return to task entry when the list is empty.
+    const nextIndex = Math.min(index, tasks.length - 1);
+    if (nextIndex >= 0) {
+        taskList.querySelector(`#task-${nextIndex} .delete-btn`)?.focus();
+    } else {
+        taskInput.focus();
+    }
 }
 
 function clearCompleted() {
@@ -103,9 +140,9 @@ function clearCompleted() {
     updateUI();
 }
 
-addBtn.addEventListener('click', addTask);
-taskInput.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') addTask();
+taskForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    addTask();
 });
 clearCompletedBtn.addEventListener('click', clearCompleted);
 

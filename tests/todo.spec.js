@@ -119,3 +119,64 @@ test('returns a controlled not-found response for missing assets', async ({ page
   const response = await page.request.get('/missing-test-asset.js');
   expect(response.status()).toBe(404);
 });
+
+
+test('keeps keyboard focus on a checkbox after changing task state', async ({ page }) => {
+  await page.locator('#taskInput').fill('Keyboard completion');
+  await page.locator('#addBtn').click();
+  const checkbox = page.locator('#taskList input[type=checkbox]');
+  await checkbox.focus();
+  await page.keyboard.press('Space');
+  await expect(checkbox).toBeChecked();
+  await expect(checkbox).toBeFocused();
+});
+
+test('moves focus to the next delete control after removing a task', async ({ page }) => {
+  for (const title of ['First task', 'Second task']) {
+    await page.locator('#taskInput').fill(title);
+    await page.locator('#addBtn').click();
+  }
+
+  const deleteButtons = page.locator('#taskList .delete-btn');
+  await deleteButtons.first().focus();
+  await page.keyboard.press('Enter');
+
+  await expect(page.locator('#taskList li')).toHaveCount(1);
+  await expect(page.locator('#taskList')).toContainText('Second task');
+  await expect(page.locator('#taskList .delete-btn')).toBeFocused();
+});
+
+test('normalises malformed task records and rejects oversized saved collections', async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem('tasks', JSON.stringify([
+      { text: '  Valid task  ', completed: false, extra: 'discarded' },
+      { text: '', completed: false },
+      { text: 'x'.repeat(161), completed: false },
+      { text: 'Wrong completion type', completed: 'false' },
+      null,
+    ]));
+  });
+  await page.reload();
+
+  await expect(page.locator('#taskList li')).toHaveCount(1);
+  await expect(page.locator('#taskList')).toContainText('Valid task');
+  await expect(page.locator('#taskCount')).toHaveText('1 активная задача');
+
+  await page.evaluate(() => {
+    const oversized = Array.from({ length: 1001 }, (_, index) => ({
+      text: `Task ${index}`,
+      completed: false,
+    }));
+    localStorage.setItem('tasks', JSON.stringify(oversized));
+  });
+  await page.reload();
+  await expect(page.locator('#taskList li')).toHaveCount(0);
+  await expect(page.locator('#emptyState')).toBeVisible();
+});
+
+test('serves HEAD requests without a response body', async ({ page }) => {
+  const response = await page.request.head('/');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['x-content-type-options']).toBe('nosniff');
+  expect(await response.body()).toHaveLength(0);
+});

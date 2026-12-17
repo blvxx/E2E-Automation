@@ -26,7 +26,7 @@ A collection of browser-testing evidence and runnable demos: the Todo Test appli
 
 ## Automated coverage
 
-The Todo application has **15 Playwright scenarios**, executed in Chromium, Firefox and WebKit (**45 browser executions per full run**).
+The Todo application has **19 Playwright scenarios**, executed in Chromium, Firefox and WebKit (**57 browser executions per full run**).
 
 | Area | Coverage |
 |---|---|
@@ -39,9 +39,11 @@ The Todo application has **15 Playwright scenarios**, executed in Chromium, Fire
 | Accessibility | Accessible names and semantic label interaction |
 | Storage resilience | Recovery from malformed saved data; real browser reload persistence |
 | Security and HTTP behavior | User content is rendered as text; unsupported methods and missing assets receive controlled responses |
-| Keyboard and accessibility | Landmarks, accessible names, label interaction and focus retention |
+| Keyboard and accessibility | Landmarks, accessible names, label interaction and focus retention after list updates |
+| Storage bounds | Normalize invalid entries; cap task count and stored payload size |
+| HTTP semantics | GET, HEAD and unsupported method handling |
 
-The latest verified cross-browser GitHub Actions run on **17 December 2026** completed successfully: **45/45 browser executions passed** across Chromium, Firefox and WebKit. [View the latest cross-browser CI runs](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml).
+The latest verified cross-browser GitHub Actions run on **17 December 2026** completed successfully: **57/57 browser executions passed** across Chromium, Firefox and WebKit. [View the latest cross-browser CI runs](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml).
 
 ## Manual QA evidence
 
@@ -62,7 +64,7 @@ Requirements: Node.js 22.12.0 or newer and npm.
 
 ```bash
 npm ci
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm test
 ```
 

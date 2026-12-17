@@ -12,13 +12,13 @@
     <main class="container">
         <h1>Мои задачи</h1>
 
-        <div class="input-group">
+        <form class="input-group" id="taskForm" aria-label="Добавить задачу">
             <input type="text" id="taskInput" maxlength="160" placeholder="Что нужно сделать?"
                    aria-label="Новая задача" autocomplete="off">
-            <button id="addBtn" type="button" aria-label="Добавить задачу">
+            <button id="addBtn" type="submit" aria-label="Добавить задачу">
                 <span aria-hidden="true">+</span>
             </button>
-        </div>
+        </form>
 
         <ul id="taskList" aria-label="Список задач"></ul>
 
