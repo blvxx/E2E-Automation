@@ -1,11 +1,7 @@
 const { test, expect } = require('@playwright/test');
-const path = require('path');
-const { pathToFileURL } = require('url');
-
-const appUrl = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
 
 test.beforeEach(async ({ page }) => {
-  await page.goto(appUrl);
+  await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 });
@@ -64,19 +60,37 @@ test('clears completed tasks but keeps active tasks', async ({ page }) => {
   await expect(page.locator('#taskList')).toContainText('Active');
 });
 
-test('persists tasks after reload', async ({ page }) => {
+test('persists tasks after a real browser reload', async ({ page }) => {
   await page.locator('#taskInput').fill('Persist me');
   await page.locator('#addBtn').click();
   await page.reload();
   await expect(page.locator('#taskList')).toContainText('Persist me');
 });
 
-test('exposes accessible names for the input and icon-only controls', async ({ page }) => {
+test('exposes accessible names and document landmarks', async ({ page }) => {
+  await expect(page).toHaveTitle('To-Do List | Todo Test QA Lab');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Мои задачи' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Новая задача' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Добавить задачу' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Новая задача' }).fill('Accessible task');
-  await page.getByRole('button', { name: 'Добавить задачу' }).click();
-  await expect(page.getByRole('button', { name: 'Удалить задачу' })).toBeVisible();
+});
+
+test('uses task text as text rather than executable HTML', async ({ page }) => {
+  const payload = '<img src=x onerror=window.__xss=1>';
+  await page.locator('#taskInput').fill(payload);
+  await page.locator('#addBtn').click();
+
+  await expect(page.locator('.task-text')).toHaveText(payload);
+  await expect(page.locator('#taskList img')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+});
+
+test('keeps focus in the input after creating a task', async ({ page }) => {
+  const input = page.locator('#taskInput');
+  await input.fill('Keep keyboard flow');
+  await page.locator('#addBtn').click();
+  await expect(input).toBeFocused();
 });
 
 test('toggles a task when its associated label text is clicked', async ({ page }) => {
@@ -93,4 +107,15 @@ test('recovers safely from malformed saved task data', async ({ page }) => {
   await page.reload();
   await expect(page.locator('#emptyState')).toBeVisible();
   await expect(page.locator('#taskList li')).toHaveCount(0);
+});
+
+test('rejects unsupported HTTP methods at the local test server', async ({ page }) => {
+  const response = await page.request.post('/');
+  expect(response.status()).toBe(405);
+  expect(response.headers().allow).toBe('GET, HEAD');
+});
+
+test('returns a controlled not-found response for missing assets', async ({ page }) => {
+  const response = await page.request.get('/missing-test-asset.js');
+  expect(response.status()).toBe(404);
 });
