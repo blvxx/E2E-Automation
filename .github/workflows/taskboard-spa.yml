@@ -66,14 +66,16 @@ jobs:
         working-directory: taskboard-spa-src
         run: node ../scripts/append-playwright-summary.mjs "Workboard" playwright-report/results.json
 
-      - name: Upload browser traces on failure
-        if: failure()
+      - name: Upload Workboard HTML report and traces
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: workboard-playwright-results
-          path: taskboard-spa-src/test-results/
-          if-no-files-found: ignore
-          retention-days: 7
+          path: |
+            taskboard-spa-src/playwright-report/
+            taskboard-spa-src/test-results/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload production bundle
         uses: actions/upload-artifact@v4
