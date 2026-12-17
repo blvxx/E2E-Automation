@@ -491,7 +491,8 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell" inert={isModalOpen}>
+    <>
+      <div className="app-shell" inert={isModalOpen}>
       <aside className="sidebar">
         <a className="brand" href="#overview" aria-label="Workboard overview">
           <span className="brand-mark">W</span>
@@ -696,6 +697,7 @@ export default function App() {
         </div>
       </main>
 
+      </div>
       {notice && <div className="notice" role="status" aria-live="polite">{notice}<button type="button" aria-label="Dismiss notification" onClick={() => setNotice("")}>×</button></div>}
       {isModalOpen && (
         <TaskModal
@@ -707,6 +709,6 @@ export default function App() {
           onDelete={editingTask ? removeTask : undefined}
         />
       )}
-    </div>
+    </>
   );
 }
