@@ -33,27 +33,93 @@ export interface TaskSummary {
   inReview: number;
 }
 
+export const MAX_TASKS = 1_000;
+const MAX_STORAGE_CHARACTERS = 2_000_000;
+const MAX_TITLE_LENGTH = 100;
+const MAX_DESCRIPTION_LENGTH = 400;
+const MAX_PROJECT_LENGTH = 80;
+const MAX_ASSIGNEE_LENGTH = 80;
+const MAX_TAGS = 10;
+const MAX_TAG_LENGTH = 32;
+
 const validStatuses = new Set<string>(TASK_STATUSES);
 const validPriorities = new Set<string>(TASK_PRIORITIES);
+
+export function isValidDateOnly(value: string): boolean {
+  if (value === "") return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+function cleanText(value: unknown, label: string, maxLength: number, required = true): string {
+  if (typeof value !== "string") {
+    throw new Error(`${label} must be text.`);
+  }
+
+  const cleaned = value.trim();
+  if (required && !cleaned) {
+    throw new Error(`${label} is required.`);
+  }
+  if (cleaned.length > maxLength) {
+    throw new Error(`${label} must be ${maxLength} characters or fewer.`);
+  }
+  return cleaned;
+}
+
+function isValidCreatedAt(value: string): boolean {
+  return (
+    /^\d{4}-\d{2}-\d{2}T/.test(value) &&
+    /(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+    Number.isFinite(Date.parse(value))
+  );
+}
 
 export function createTask(
   draft: TaskDraft,
   id: string,
   createdAt = new Date().toISOString(),
 ): Task {
-  const title = draft.title.trim();
-  if (!title) {
-    throw new Error("A task title is required.");
+  const safeId = cleanText(id, "Task id", 80);
+  const title = cleanText(draft?.title, "Task title", MAX_TITLE_LENGTH);
+  const description = cleanText(draft?.description, "Description", MAX_DESCRIPTION_LENGTH, false);
+  const project = cleanText(draft?.project, "Project", MAX_PROJECT_LENGTH);
+  const assignee = cleanText(draft?.assignee, "Assignee", MAX_ASSIGNEE_LENGTH);
+
+  if (!validStatuses.has(draft?.status)) {
+    throw new Error("A valid task status is required.");
+  }
+  if (!validPriorities.has(draft?.priority)) {
+    throw new Error("A valid task priority is required.");
+  }
+  if (typeof draft?.dueDate !== "string" || !isValidDateOnly(draft.dueDate)) {
+    throw new Error("Due date must be a real calendar date in YYYY-MM-DD format.");
+  }
+  if (!Array.isArray(draft?.tags)) {
+    throw new Error("Tags must be a list of text values.");
+  }
+
+  const tags = [...new Set(
+    draft.tags.map((tag) => cleanText(tag, "Tag", MAX_TAG_LENGTH, false)).filter(Boolean),
+  )];
+  if (tags.length > MAX_TAGS) {
+    throw new Error(`A task can have no more than ${MAX_TAGS} tags.`);
+  }
+  if (typeof createdAt !== "string" || !isValidCreatedAt(createdAt)) {
+    throw new Error("A valid ISO 8601 creation timestamp is required.");
   }
 
   return {
-    ...draft,
-    id,
+    id: safeId,
     title,
-    description: draft.description.trim(),
-    project: draft.project.trim(),
-    assignee: draft.assignee.trim(),
-    tags: [...new Set(draft.tags.map((tag) => tag.trim()).filter(Boolean))],
+    description,
+    project,
+    assignee,
+    status: draft.status,
+    priority: draft.priority,
+    dueDate: draft.dueDate,
+    tags,
     createdAt,
   };
 }
@@ -65,6 +131,7 @@ export function updateTask(tasks: Task[], id: string, draft: TaskDraft): Task[] 
 }
 
 export function moveTask(tasks: Task[], id: string, status: TaskStatus): Task[] {
+  if (!validStatuses.has(status)) return tasks;
   return tasks.map((task) => (task.id === id ? { ...task, status } : task));
 }
 
@@ -111,32 +178,46 @@ export function summarizeTasks(tasks: Task[]): TaskSummary {
 }
 
 export function parseTasks(raw: string | null, fallback: Task[]): Task[] {
-  if (!raw) return fallback;
+  if (!raw || raw.length > MAX_STORAGE_CHARACTERS) return fallback;
+
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return fallback;
-    return parsed.filter(isTask);
+    if (!Array.isArray(parsed) || parsed.length > MAX_TASKS) return fallback;
+
+    const tasks: Task[] = [];
+    const seenIds = new Set<string>();
+
+    for (const value of parsed) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+      const record = value as Record<string, unknown>;
+
+      try {
+        const task = createTask(
+          {
+            title: record.title as string,
+            description: record.description as string,
+            project: record.project as string,
+            assignee: record.assignee as string,
+            status: record.status as TaskStatus,
+            priority: record.priority as TaskPriority,
+            dueDate: record.dueDate as string,
+            tags: record.tags as string[],
+          },
+          record.id as string,
+          record.createdAt as string,
+        );
+
+        if (!seenIds.has(task.id)) {
+          seenIds.add(task.id);
+          tasks.push(task);
+        }
+      } catch {
+        // Ignore invalid or incompatible records while preserving valid tasks.
+      }
+    }
+
+    return tasks;
   } catch {
     return fallback;
   }
-}
-
-function isTask(value: unknown): value is Task {
-  if (!value || typeof value !== "object") return false;
-  const task = value as Record<string, unknown>;
-  return (
-    typeof task.id === "string" &&
-    typeof task.title === "string" &&
-    typeof task.description === "string" &&
-    typeof task.project === "string" &&
-    typeof task.assignee === "string" &&
-    typeof task.status === "string" &&
-    validStatuses.has(task.status) &&
-    typeof task.priority === "string" &&
-    validPriorities.has(task.priority) &&
-    typeof task.dueDate === "string" &&
-    Array.isArray(task.tags) &&
-    task.tags.every((tag) => typeof tag === "string") &&
-    typeof task.createdAt === "string"
-  );
 }

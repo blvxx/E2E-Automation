@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const smokeTask = "QA smoke task";
@@ -111,12 +112,58 @@ test("handles corrupt local storage and recovers the sample workspace", async ({
 });
 
 test("keeps the workspace usable at a narrow mobile viewport", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Task board" })).toBeVisible();
-  const dimensions = await page.evaluate(() => ({
-    viewport: document.documentElement.clientWidth,
-    content: document.documentElement.scrollWidth,
-  }));
-  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport);
+
+  for (const width of [320, 375, 768]) {
+    await page.setViewportSize({ width, height: 812 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(dimensions.content, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
+  }
+});
+
+
+test("keeps the task dialog modal, traps keyboard focus and restores focus on Escape", async ({ page }) => {
+  await page.goto("/");
+  const openButton = page.getByRole("button", { name: /New task/ });
+  await openButton.click();
+
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(page.locator(".app-shell")).toHaveJSProperty("inert", true);
+  await expect(dialog.getByLabel(/Task title/)).toBeFocused();
+
+  const closeButton = dialog.getByRole("button", { name: "Close dialog" });
+  await closeButton.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(dialog.getByRole("button", { name: "Create task" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(closeButton).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(openButton).toBeFocused();
+  await expect(page.locator(".app-shell")).toHaveJSProperty("inert", false);
+});
+
+test("exports a complete JSON backup with the expected file name", async ({ page }, testInfo) => {
+  await page.goto("/");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Export task data" }).click(),
+  ]);
+
+  expect(download.suggestedFilename()).toBe("workboard-tasks.json");
+  const filePath = testInfo.outputPath("workboard-tasks.json");
+  await download.saveAs(filePath);
+  const exported = JSON.parse(await readFile(filePath, "utf8")) as {
+    exportedAt: string;
+    tasks: Task[];
+  };
+  expect(Number.isNaN(Date.parse(exported.exportedAt))).toBe(false);
+  expect(exported.tasks).toHaveLength(6);
+  expect(exported.tasks.map((task) => task.title)).toContain("Investigate webhook retry behavior");
 });

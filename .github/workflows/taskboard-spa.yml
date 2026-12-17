@@ -13,16 +13,19 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: taskboard-spa-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  verify-and-publish:
+  verify:
+    name: Verify Workboard
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: read
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,9 +33,11 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.12.0"
+          cache: npm
+          cache-dependency-path: taskboard-spa-src/package-lock.json
 
-      - name: Install dependencies
+      - name: Install locked dependencies
         working-directory: taskboard-spa-src
         run: npm ci --no-audit --no-fund
 
@@ -73,16 +78,31 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  publish:
+    name: Publish verified Workboard build
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download verified production bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: workboard-taskboard-spa
+          path: taskboard-spa-src/dist/
+
       - name: Publish static SPA to GitHub Pages branch content
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Rebase the generated bundle onto the latest main revision. Other
-          # profile/README commits may land while the build is running.
+          # Rebase the generated bundle onto the latest main revision. This
+          # preserves unrelated documentation/profile commits made meanwhile.
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
@@ -90,14 +110,14 @@ jobs:
             mkdir -p taskboard-spa
             cp -R taskboard-spa-src/dist/. taskboard-spa/
             touch taskboard-spa/.nojekyll
-            git add taskboard-spa taskboard-spa-src/package-lock.json
+            git add taskboard-spa
 
             if git diff --cached --quiet; then
               echo "Published bundle is already up to date."
               exit 0
             fi
 
-            git commit -m "chore(taskboard): publish SPA build [skip ci]"
+            git commit -m "chore(taskboard): publish verified SPA build [skip ci]"
             if git push origin HEAD:main; then
               echo "Published Taskboard SPA successfully."
               exit 0

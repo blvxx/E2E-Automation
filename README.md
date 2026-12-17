@@ -56,10 +56,10 @@ On 23 November 2026, an isolated Chromium session recorded **20/20 planned cases
 
 ## Run locally
 
-Requirements: Node.js and npm.
+Requirements: Node.js 22.12.0 or newer and npm.
 
 ```bash
-npm install
+npm ci
 npx playwright install chromium
 npm test
 ```
@@ -83,11 +83,23 @@ A React + TypeScript task-management workspace used as a separate frontend/E2E c
 - Four workflow stages with task create/edit/delete and status transitions.
 - Project, assignee, priority, due-date and tag filters.
 - Board and list views, browser-local persistence and JSON export.
-- 12 Vitest domain tests and 6 Playwright browser scenarios, configured for Chromium, Firefox and WebKit.
-- GitHub Actions uses the committed npm lockfile, type-checks the code, runs unit and cross-browser scenarios, builds the production bundle and publishes the static demo under `/taskboard-spa/`.
+- 20 Vitest domain tests and 8 Playwright browser scenarios, configured for Chromium, Firefox and WebKit (24 browser executions per full run).
+- GitHub Actions uses the committed npm lockfile, type-checks the code, runs domain and cross-browser regression, builds the static bundle and publishes it under `/taskboard-spa/`. The read-only verification job is separated from the write-enabled publishing job.
 
 The application is a frontend-only demo. It has no backend, authentication, cross-device sync or server-side storage; sample users and tasks are fictional.
 
 ## Project boundaries
 
 This is an independent portfolio practice project, not a commercial client delivery. It demonstrates test design, accessibility improvements, browser automation and reporting; it is not presented as a production task-management service.
+
+
+## Repository layout
+
+- `tests/` and `scripts/`: Todo browser regression suite and local static server.
+- `taskboard-spa-src/src/domain.ts`: validated task model and pure domain operations.
+- `taskboard-spa-src/src/App.tsx`: Workboard React UI and browser-local persistence.
+- `taskboard-spa-src/src/domain.test.ts`: deterministic unit tests.
+- `taskboard-spa-src/e2e/`: browser-level Workboard regression scenarios.
+- `docs/`: manual test design, execution evidence and defect examples.
+
+Install and run each test target independently; see [Workboard instructions](taskboard-spa-src/README.md) for the SPA-specific workflow.

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   createTask,
   deleteTask,
+  isValidDateOnly,
+  MAX_TASKS,
   filterTasks,
   moveTask,
   moveTaskForward,
@@ -113,5 +115,68 @@ describe("task domain", () => {
   it("filters invalid records from persisted JSON", () => {
     const raw = JSON.stringify([fixtures[0], { id: "bad", title: "missing fields" }]);
     expect(parseTasks(raw, fixtures)).toEqual([fixtures[0]]);
+  });
+});
+
+
+describe("task validation and persisted data boundaries", () => {
+  it("accepts empty optional due dates and validates real calendar dates", () => {
+    expect(isValidDateOnly("")).toBe(true);
+    expect(isValidDateOnly("2024-02-29")).toBe(true);
+    expect(isValidDateOnly("2026-02-29")).toBe(false);
+    expect(isValidDateOnly("2026-13-01")).toBe(false);
+    expect(isValidDateOnly("17-12-2026")).toBe(false);
+  });
+
+  it("rejects task titles longer than the UI contract", () => {
+    expect(() => createTask({ ...draft, title: "x".repeat(101) }, "WB-300")).toThrow(
+      "Task title must be 100 characters or fewer.",
+    );
+  });
+
+  it("rejects an invalid due date and invalid status", () => {
+    expect(() => createTask({ ...draft, dueDate: "2026-02-29" }, "WB-301")).toThrow(
+      "Due date must be a real calendar date",
+    );
+    expect(() => createTask({ ...draft, status: "archived" as Task["status"] }, "WB-302")).toThrow(
+      "A valid task status is required.",
+    );
+  });
+
+  it("rejects more than ten unique tags and normalises repeated tags", () => {
+    const normalised = createTask({ ...draft, tags: [" API ", "API", "UX"] }, "WB-303");
+    expect(normalised.tags).toEqual(["API", "UX"]);
+    expect(() => createTask({ ...draft, tags: Array.from({ length: 11 }, (_, i) => `tag-${i}`) }, "WB-304"))
+      .toThrow("A task can have no more than 10 tags.");
+  });
+
+  it("normalises stored records and strips unexpected properties", () => {
+    const stored = { ...fixtures[0], unexpected: "not retained", title: "  Stored task  " };
+    const parsed = parseTasks(JSON.stringify([stored]), fixtures);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]?.title).toBe("Stored task");
+    expect(parsed[0]).not.toHaveProperty("unexpected");
+  });
+
+  it("drops malformed records and duplicate IDs without losing valid tasks", () => {
+    const valid = fixtures[0]!;
+    const duplicate = { ...fixtures[1]!, id: valid.id };
+    const invalid = { ...fixtures[2]!, status: "unknown" };
+    const parsed = parseTasks(JSON.stringify([valid, duplicate, invalid]), fixtures);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]?.id).toBe(valid.id);
+  });
+
+  it("uses the supplied fallback when persisted data exceeds the task limit", () => {
+    const oversized = JSON.stringify(Array.from({ length: MAX_TASKS + 1 }, (_, index) => ({
+      ...fixtures[0],
+      id: `WB-${index}`,
+    })));
+    expect(parseTasks(oversized, fixtures)).toBe(fixtures);
+  });
+
+  it("rejects a stored task with an invalid creation timestamp", () => {
+    const invalid = { ...fixtures[0], createdAt: "yesterday" };
+    expect(parseTasks(JSON.stringify([invalid]), fixtures)).toEqual([]);
   });
 });

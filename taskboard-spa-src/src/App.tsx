@@ -36,8 +36,10 @@ const priorityOrder: TaskPriority[] = ["urgent", "high", "medium", "low"];
 
 function dateOffset(days: number): string {
   const date = new Date();
+  date.setHours(12, 0, 0, 0);
   date.setDate(date.getDate() + days);
-  return date.toISOString().slice(0, 10);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 const seedTasks: Task[] = [
@@ -231,7 +233,8 @@ function TaskModal({ task, draft, setDraft, onClose, onSave, onDelete }: TaskMod
         ) ?? [],
       ).filter((element) => element.offsetParent !== null);
 
-    (dialog?.querySelector<HTMLElement>("[autofocus]") ?? getFocusable()[0])?.focus();
+    const focusable = getFocusable();
+    (dialog?.querySelector<HTMLElement>("[autofocus]") ?? focusable[0])?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -240,16 +243,21 @@ function TaskModal({ task, draft, setDraft, onClose, onSave, onDelete }: TaskMod
         return;
       }
       if (event.key !== "Tab") return;
-      const focusable = getFocusable();
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+
+      const currentFocusable = getFocusable();
+      const first = currentFocusable[0];
+      const last = currentFocusable[currentFocusable.length - 1];
+      if (!first || !last) return;
+
+      if (!dialog?.contains(document.activeElement)) {
         event.preventDefault();
-        last?.focus();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        first?.focus();
+        first.focus();
       }
     };
 
@@ -355,7 +363,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!isModalOpen) previousFocusRef.current?.focus();
+    if (!isModalOpen && previousFocusRef.current) {
+      const previousTarget = previousFocusRef.current;
+      const fallbackTarget = document.querySelector<HTMLElement>(".page-heading .button-primary");
+      (previousTarget.isConnected ? previousTarget : fallbackTarget)?.focus();
+      previousFocusRef.current = null;
+    }
+  }, [isModalOpen]);
+
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [isModalOpen]);
 
   useEffect(() => {
@@ -456,7 +478,7 @@ export default function App() {
     anchor.href = url;
     anchor.download = "workboard-tasks.json";
     anchor.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
     setNotice("Task data exported as JSON.");
   };
 
@@ -469,7 +491,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" inert={isModalOpen}>
       <aside className="sidebar">
         <a className="brand" href="#overview" aria-label="Workboard overview">
           <span className="brand-mark">W</span>
@@ -504,7 +526,7 @@ export default function App() {
             <span className="upgrade-icon">✦</span>
             <strong>Keep the work moving</strong>
             <p>This workspace is a local-first product demo. Your changes stay in this browser.</p>
-            <a href="https://github.com/blvxx/portfolio/tree/main/taskboard-spa-src" target="_blank" rel="noreferrer">Explore the build ↗</a>
+            <a href="https://github.com/blvxx/E2E-Automation/tree/main/taskboard-spa-src" target="_blank" rel="noreferrer">Explore the build ↗</a>
           </div>
           <div className="profile-row">
             <span className="avatar avatar-profile">AR</span>
@@ -576,7 +598,7 @@ export default function App() {
               <label className="search-box">
                 <span aria-hidden="true">⌕</span>
                 <input ref={searchInputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks, people or tags..." aria-label="Search tasks, people or tags" />
-                <kbd>Ctrl K</kbd>
+                <kbd>Ctrl / ⌘ K</kbd>
               </label>
               <label className="filter-select">
                 <span className="sr-only">Filter by priority</span>
@@ -669,7 +691,7 @@ export default function App() {
 
           <footer className="page-footer">
             <span>Workboard demo · React + TypeScript</span>
-            <span><a href="https://github.com/blvxx/portfolio/tree/main/taskboard-spa-src" target="_blank" rel="noreferrer">Source code ↗</a><i /> Local browser storage only</span>
+            <span><a href="https://github.com/blvxx/E2E-Automation/tree/main/taskboard-spa-src" target="_blank" rel="noreferrer">Source code ↗</a><i /> Local browser storage only</span>
           </footer>
         </div>
       </main>

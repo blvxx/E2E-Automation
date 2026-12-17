@@ -1,0 +1,14 @@
+# Node and browser test artifacts
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+playwright-report/
+**/playwright-report/
+test-results/
+**/test-results/
+
+# Local OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
