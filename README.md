@@ -43,7 +43,7 @@ The Todo application has **19 Playwright scenarios**, executed in Chromium, Fire
 | Storage bounds | Normalize invalid entries; cap task count and stored payload size |
 | HTTP semantics | GET, HEAD and unsupported method handling |
 
-The latest verified cross-browser GitHub Actions run on **17 December 2026** completed successfully: **57/57 browser executions passed** across Chromium, Firefox and WebKit. [View the latest cross-browser CI runs](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml).
+The latest verified cross-browser GitHub Actions run on **17 December 2026** completed successfully: **57/57 browser executions passed** across Chromium, Firefox and WebKit. [View the latest cross-browser CI runs](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml). Each workflow run now publishes its actual passed, failed, flaky and skipped browser-test counts in the GitHub Actions job summary; HTML reports and traces remain downloadable workflow artifacts.
 
 ## Manual QA evidence
 
