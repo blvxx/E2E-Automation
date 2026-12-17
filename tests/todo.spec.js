@@ -144,6 +144,10 @@ test('moves focus to the next delete control after removing a task', async ({ pa
   await expect(page.locator('#taskList li')).toHaveCount(1);
   await expect(page.locator('#taskList')).toContainText('Second task');
   await expect(page.locator('#taskList .delete-btn')).toBeFocused();
+
+  await page.locator('#taskList .delete-btn').click();
+  await expect(page.locator('#taskList li')).toHaveCount(0);
+  await expect(page.locator('#taskInput')).toBeFocused();
 });
 
 test('normalises malformed task records and rejects oversized saved collections', async ({ page }) => {

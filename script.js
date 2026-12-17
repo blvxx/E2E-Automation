@@ -128,7 +128,7 @@ function deleteTask(index) {
     // Focus the next task's delete control, or return to task entry when the list is empty.
     const nextIndex = Math.min(index, tasks.length - 1);
     if (nextIndex >= 0) {
-        taskList.querySelector(`#task-${nextIndex} .delete-btn`)?.focus();
+        taskList.children[nextIndex]?.querySelector('.delete-btn')?.focus();
     } else {
         taskInput.focus();
     }
