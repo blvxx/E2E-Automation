@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   createTask,
   deleteTask,
@@ -224,17 +224,19 @@ interface TaskModalProps {
 function TaskModal({ task, draft, setDraft, onClose, onSave, onDelete }: TaskModalProps) {
   const dialogRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     const getFocusable = () =>
       Array.from(
         dialog?.querySelectorAll<HTMLElement>(
           'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
         ) ?? [],
-      ).filter((element) => element.offsetParent !== null);
+      ).filter((element) => element.getClientRects().length > 0);
 
     const focusable = getFocusable();
-    (dialog?.querySelector<HTMLElement>("[autofocus]") ?? focusable[0])?.focus();
+    (dialog?.querySelector<HTMLElement>("[data-autofocus]") ??
+      dialog?.querySelector<HTMLElement>('input:not([disabled])') ??
+      focusable[0])?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -285,7 +287,7 @@ function TaskModal({ task, draft, setDraft, onClose, onSave, onDelete }: TaskMod
         <form onSubmit={onSave}>
           <label className="field full-field">
             <span>Task title <b aria-hidden="true">*</b></span>
-            <input autoFocus required maxLength={100} value={draft.title} onChange={(event) => update("title", event.target.value)} placeholder="e.g. Review account recovery flow" />
+            <input data-autofocus autoFocus required maxLength={100} value={draft.title} onChange={(event) => update("title", event.target.value)} placeholder="e.g. Review account recovery flow" />
           </label>
           <label className="field full-field">
             <span>Description</span>
