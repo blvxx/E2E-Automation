@@ -2,7 +2,7 @@
 
 > **Engineering context:** this browser automation lab is part of the [blvxx Independent Engineering project](https://blvxx.github.io/portfolio/). It connects to the [QA Engineering case study](https://blvxx.github.io/portfolio/case-studies.html#qa) and documents test design, accessibility and CI evidence.
 
-[![Playwright](https://img.shields.io/badge/Playwright-UI%20Automation-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
+[![Playwright](https://img.shields.io/badge/Playwright-UI%20Automation-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/) [![Cross-browser CI](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml/badge.svg)](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 
 A collection of browser-testing evidence and runnable demos: the Todo Test application with Playwright regression coverage, plus the React + TypeScript Workboard SPA with Vitest domain tests and browser scenarios. The repository includes application code, manual test design, execution reports, accessibility examples and GitHub Actions quality gates.
@@ -26,7 +26,7 @@ A collection of browser-testing evidence and runnable demos: the Todo Test appli
 
 ## Automated coverage
 
-Playwright currently contains **11 end-to-end scenarios**:
+The Todo application has **15 Playwright scenarios**, executed in Chromium, Firefox and WebKit (**45 browser executions per full run**).
 
 | Area | Coverage |
 |---|---|
@@ -37,9 +37,9 @@ Playwright currently contains **11 end-to-end scenarios**:
 | Removal | Delete and clear-completed behavior |
 | Persistence | State after page reload |
 | Accessibility | Accessible names and semantic label interaction |
-| Storage resilience | Recovery from malformed saved data |
+| Storage resilience | Recovery from malformed saved data; real browser reload persistence |\n| Security and HTTP behavior | User content is rendered as text; unsupported methods and missing assets receive controlled responses |\n| Keyboard and accessibility | Landmarks, accessible names, label interaction and focus retention |
 
-The latest verified GitHub Actions run on **5 December 2026** completed successfully: [view successful CI run](https://github.com/blvxx/E2E-Automation/actions/runs/47463753546). This confirms the configured Playwright test job passed; the run link is the source of truth for the exact checks included.
+The latest verified cross-browser GitHub Actions run on **17 December 2026** completed successfully: **45/45 browser executions passed** across Chromium, Firefox and WebKit. [View CI run and HTML report artifact](https://github.com/blvxx/E2E-Automation/actions/runs/50038054830).
 
 ## Manual QA evidence
 
@@ -83,8 +83,8 @@ A React + TypeScript task-management workspace used as a separate frontend/E2E c
 - Four workflow stages with task create/edit/delete and status transitions.
 - Project, assignee, priority, due-date and tag filters.
 - Board and list views, browser-local persistence and JSON export.
-- 12 Vitest domain tests and 6 Chromium Playwright browser scenarios.
-- GitHub Actions type-checks, runs unit and browser tests, builds the production bundle and publishes the static demo under `/taskboard-spa/`.
+- 12 Vitest domain tests and 6 Playwright browser scenarios, configured for Chromium, Firefox and WebKit.
+- GitHub Actions uses the committed npm lockfile, type-checks the code, runs unit and cross-browser scenarios, builds the production bundle and publishes the static demo under `/taskboard-spa/`.
 
 The application is a frontend-only demo. It has no backend, authentication, cross-device sync or server-side storage; sample users and tasks are fictional.
 
