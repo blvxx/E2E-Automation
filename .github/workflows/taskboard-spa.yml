@@ -48,7 +48,7 @@ jobs:
         working-directory: taskboard-spa-src
         run: npm run build
 
-      - name: Install Chromium for browser regression
+      - name: Install cross-browser engines
         working-directory: taskboard-spa-src
         run: npx playwright install --with-deps chromium firefox webkit
 
