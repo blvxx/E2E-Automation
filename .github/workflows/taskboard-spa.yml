@@ -22,6 +22,7 @@ concurrency:
 jobs:
   verify-and-publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -33,7 +34,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: taskboard-spa-src
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Type-check application and build configuration
         working-directory: taskboard-spa-src
@@ -49,7 +50,7 @@ jobs:
 
       - name: Install Chromium for browser regression
         working-directory: taskboard-spa-src
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run Workboard browser regression
         working-directory: taskboard-spa-src
