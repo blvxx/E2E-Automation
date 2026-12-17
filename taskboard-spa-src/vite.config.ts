@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
@@ -9,7 +9,7 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     clearMocks: true,
     restoreMocks: true,
-    reporters: ["default", "json"],
+    reporters: ["json", ...configDefaults.reporters],
     outputFile: {
       json: "./unit-test-results/vitest-results.json",
     },
