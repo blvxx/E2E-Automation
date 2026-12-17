@@ -33,6 +33,9 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Run cross-browser regression
         run: npm test
+      - name: Publish Todo test summary
+        if: always()
+        run: node scripts/append-playwright-summary.mjs "Todo" playwright-report/results.json
       - name: Upload Playwright report and traces
         if: always()
         uses: actions/upload-artifact@v4
