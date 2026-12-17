@@ -33,6 +33,11 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Run cross-browser regression
         run: npm test
+      - name: Publish Todo test counts to the job summary
+        if: always()
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+        run: node scripts/write-ci-summary.mjs --label "Todo" --playwright test-results/playwright-results.json
       - name: Upload Playwright report and traces
         if: always()
         uses: actions/upload-artifact@v4
