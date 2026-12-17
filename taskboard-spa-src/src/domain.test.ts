@@ -175,6 +175,16 @@ describe("task validation and persisted data boundaries", () => {
     expect(parseTasks(oversized, fixtures)).toBe(fixtures);
   });
 
+
+  it("rejects impossible calendar dates in creation timestamps", () => {
+    expect(() => createTask(draft, "WB-305", "2026-02-31T12:00:00.000Z")).toThrow(
+      "A valid ISO 8601 creation timestamp is required.",
+    );
+    expect(() => createTask(draft, "WB-306", "2026-13-01T12:00:00.000Z")).toThrow(
+      "A valid ISO 8601 creation timestamp is required.",
+    );
+  });
+
   it("rejects a stored task with an invalid creation timestamp", () => {
     const invalid = { ...fixtures[0], createdAt: "yesterday" };
     expect(parseTasks(JSON.stringify([invalid]), fixtures)).toEqual([]);

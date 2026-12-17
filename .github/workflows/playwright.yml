@@ -31,6 +31,8 @@ jobs:
         run: npm ci
       - name: Install browser engines
         run: npx playwright install --with-deps chromium firefox webkit
+      - name: Check JavaScript syntax
+        run: npm run check
       - name: Run cross-browser regression
         run: npm test
       - name: Upload Playwright report and traces

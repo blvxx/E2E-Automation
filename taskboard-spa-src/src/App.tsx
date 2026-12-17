@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
+  MAX_TASKS,
   createTask,
   deleteTask,
   filterTasks,
@@ -444,6 +445,10 @@ export default function App() {
         setTasks((current) => updateTask(current, editingTask.id, draft));
         setNotice("Task updated successfully.");
       } else {
+        if (tasks.length >= MAX_TASKS) {
+          setNotice(`The workspace supports up to ${MAX_TASKS.toLocaleString("en-US")} tasks. Delete a task before creating another.`);
+          return;
+        }
         const uuid = globalThis.crypto?.randomUUID?.();
         const newId = `WB-${(uuid ?? Date.now().toString(36)).replaceAll("-", "").slice(0, 12).toUpperCase()}`;
         const created = createTask(draft, newId);

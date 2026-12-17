@@ -184,3 +184,10 @@ test('serves HEAD requests without a response body', async ({ page }) => {
   expect(response.headers()['x-content-type-options']).toBe('nosniff');
   expect(await response.body()).toHaveLength(0);
 });
+
+
+test("rejects URL-encoded path traversal outside the static server root", async ({ page }) => {
+  const response = await page.request.get("/%2e%2e%2fpackage.json");
+  expect(response.status()).toBe(403);
+  await expect(response.text()).resolves.toBe("Forbidden");
+});
