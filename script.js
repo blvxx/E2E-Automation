@@ -61,7 +61,7 @@ function updateUI() {
         deleteButton.type = 'button';
         deleteButton.setAttribute('aria-label', 'Удалить задачу');
         deleteButton.title = 'Удалить задачу';
-        deleteButton.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>';
+        deleteButton.textContent = '×';
         deleteButton.addEventListener('click', () => deleteTask(index));
 
         item.append(label, deleteButton);
