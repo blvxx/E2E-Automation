@@ -51,7 +51,7 @@ npm run test:e2e
 
 ## Verification
 
-The GitHub Actions workflow runs strict TypeScript checks, **20 Vitest domain tests**, a production Vite build and **8 Playwright E2E scenarios** across Chromium, Firefox and WebKit (24 browser executions per full run). The latest successful run is [Taskboard SPA CI — 23 November 2026](https://github.com/blvxx/E2E-Automation/actions/runs/45158672646). Browser traces are uploaded on failure. On pushes to `main`, it publishes the generated static site to:
+The GitHub Actions workflow runs strict TypeScript checks, **20 Vitest domain tests**, a production Vite build and **8 Playwright E2E scenarios** across Chromium, Firefox and WebKit (24 browser executions per full run). [View the latest Taskboard SPA workflow runs](https://github.com/blvxx/E2E-Automation/actions/workflows/taskboard-spa.yml). Browser traces are uploaded on failure. On pushes to `main`, it publishes the generated static site to:
 
 `https://blvxx.github.io/E2E-Automation/taskboard-spa/`
 

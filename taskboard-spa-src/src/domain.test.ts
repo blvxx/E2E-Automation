@@ -55,7 +55,7 @@ describe("task domain", () => {
 
   it("rejects a blank task title", () => {
     expect(() => createTask({ ...draft, title: "  " }, "WB-201")).toThrow(
-      "A task title is required.",
+      "Task title is required.",
     );
   });
 
