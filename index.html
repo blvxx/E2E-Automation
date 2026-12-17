@@ -3,27 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Локальный демонстрационный список задач для тестирования браузерных сценариев и доступности.">
     <meta name="theme-color" content="#667eea">
     <title>To-Do List | Todo Test QA Lab</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <main class="container">
-        <h1><i class="fa-solid fa-list-check" aria-hidden="true"></i> Мои задачи</h1>
+        <h1>Мои задачи</h1>
 
         <div class="input-group">
             <input type="text" id="taskInput" maxlength="160" placeholder="Что нужно сделать?"
                    aria-label="Новая задача" autocomplete="off">
             <button id="addBtn" type="button" aria-label="Добавить задачу">
-                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span aria-hidden="true">+</span>
             </button>
         </div>
 
         <ul id="taskList" aria-label="Список задач"></ul>
 
         <div id="emptyState" class="empty-state" role="status" aria-live="polite">
-            <i class="fa-regular fa-face-smile-wink" aria-hidden="true"></i>
             <p>У вас пока нет задач. Самое время отдохнуть!</p>
         </div>
 
