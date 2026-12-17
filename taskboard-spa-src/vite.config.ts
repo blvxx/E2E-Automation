@@ -9,5 +9,9 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     clearMocks: true,
     restoreMocks: true,
+    reporters: ["default", "json"],
+    outputFile: {
+      json: "./unit-test-results/vitest-results.json",
+    },
   },
 });
