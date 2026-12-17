@@ -60,19 +60,31 @@ On 23 November 2026, an isolated Chromium session recorded **20/20 planned cases
 
 ## Run locally
 
-Requirements: Node.js 22.12.0 or newer and npm.
+Requirements: Node.js 22.12.0 or newer and npm. The two apps have separate dependency graphs and must be installed from their own directories.
+
+### Todo Test app (repository root)
 
 ```bash
 npm ci
 npx playwright install chromium firefox webkit
 npm test
-```
-
-View the HTML report:
-
-```bash
 npm run test:report
 ```
+
+### Workboard SPA
+
+```bash
+cd taskboard-spa-src
+npm ci
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium firefox webkit
+npm run test:e2e
+npx playwright show-report
+```
+
+Each workflow writes a separate Markdown summary with the actual browser-execution counts and retains the Playwright HTML report / traces as CI artifacts. Generated reports are ignored by Git and must not be committed.
 
 ## Tech stack
 
