@@ -168,3 +168,41 @@ test("exports a complete JSON backup with the expected file name", async ({ page
   expect(exported.tasks).toHaveLength(6);
   expect(exported.tasks.map((task) => task.title)).toContain("Investigate webhook retry behavior");
 });
+
+
+test("prevents creating tasks beyond the validated storage limit", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const createdAt = "2026-12-17T12:00:00.000Z";
+    const tasks = Array.from({ length: 1_000 }, (_, index) => ({
+      id: `WB-LIMIT-${String(index).padStart(4, "0")}`,
+      title: `Bounded task ${index}`,
+      description: "",
+      project: "Platform",
+      assignee: "Alex Rivera",
+      status: "backlog",
+      priority: "medium",
+      dueDate: "",
+      tags: [],
+      createdAt,
+    }));
+    localStorage.setItem("workboard-demo-v1", JSON.stringify(tasks));
+  });
+  await page.reload();
+  await expect(page.locator(".task-card")).toHaveCount(1_000);
+
+  await page.getByRole("button", { name: /New task/ }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/Task title/).fill("Must not exceed the limit");
+  await dialog.getByRole("button", { name: "Create task" }).click();
+
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(
+    "The workspace supports up to 1,000 tasks. Delete a task before creating another.",
+  );
+  await expect(page.locator(".task-card")).toHaveCount(1_000);
+
+  await page.reload();
+  await expect(page.locator(".task-card")).toHaveCount(1_000);
+  await expect(page.getByText("Bounded task 999")).toBeVisible();
+});

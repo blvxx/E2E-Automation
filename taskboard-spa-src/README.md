@@ -25,7 +25,7 @@ Workboard demonstrates a small project-management workflow without a backend:
 - `src/domain.ts` contains pure task operations, validation, selectors, summary calculations and storage parsing.
 - `src/App.tsx` composes the workspace, board/list views and task editor.
 - `src/domain.test.ts` covers domain behavior with **20 Vitest tests**.
-- `e2e/workboard.spec.ts` covers **eight cross-browser scenarios**: initial render, task lifecycle, filters, persistence, corrupt storage recovery and mobile overflow.
+- `e2e/workboard.spec.ts` covers **nine cross-browser scenarios**: initial render, task lifecycle, filters, persistence, corrupt storage recovery and mobile overflow.
 - Vite builds a static bundle under `dist/`; GitHub Actions publishes the generated files to the sibling `taskboard-spa/` directory for GitHub Pages.
 
 The task domain is deliberately separated from the UI so validation, transitions and filtering can be tested without a browser or network.
@@ -51,7 +51,7 @@ npm run test:e2e
 
 ## Verification
 
-The GitHub Actions workflow runs strict TypeScript checks, **20 Vitest domain tests**, a production Vite build and **8 Playwright E2E scenarios** across Chromium, Firefox and WebKit (24 browser executions per full run). [View the latest Taskboard SPA workflow runs](https://github.com/blvxx/E2E-Automation/actions/workflows/taskboard-spa.yml). Browser traces are uploaded on failure. On pushes to `main`, it publishes the generated static site to:
+The GitHub Actions workflow runs strict TypeScript checks, **21 Vitest domain tests**, a production Vite build and **8 Playwright E2E scenarios** across Chromium, Firefox and WebKit (27 browser executions per full run). [View the latest Taskboard SPA workflow runs](https://github.com/blvxx/E2E-Automation/actions/workflows/taskboard-spa.yml). Browser traces are uploaded on failure. On pushes to `main`, it publishes the generated static site to:
 
 `https://blvxx.github.io/E2E-Automation/taskboard-spa/`
 

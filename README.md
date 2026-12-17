@@ -26,7 +26,7 @@ A collection of browser-testing evidence and runnable demos: the Todo Test appli
 
 ## Automated coverage
 
-The Todo application has **19 Playwright scenarios**, executed in Chromium, Firefox and WebKit (**57 browser executions per full run**).
+The Todo application has **20 Playwright scenarios**, executed in Chromium, Firefox and WebKit (**60 browser executions per full run**).
 
 | Area | Coverage |
 |---|---|
@@ -43,7 +43,7 @@ The Todo application has **19 Playwright scenarios**, executed in Chromium, Fire
 | Storage bounds | Normalize invalid entries; cap task count and stored payload size |
 | HTTP semantics | GET, HEAD and unsupported method handling |
 
-The latest verified cross-browser GitHub Actions run on **17 December 2026** completed successfully: **57/57 browser executions passed** across Chromium, Firefox and WebKit. [View the latest cross-browser CI runs](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml).
+The latest successful cross-browser run on the previous revision (17 December 2026) passed **57/57 executions**. This branch adds an encoded path-traversal regression scenario; the expanded suite runs **60 executions** across Chromium, Firefox and WebKit. [View cross-browser CI runs](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml).
 
 ## Manual QA evidence
 
