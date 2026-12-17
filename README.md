@@ -2,7 +2,7 @@
 
 > **Engineering context:** this browser automation lab is part of the [blvxx Independent Engineering project](https://blvxx.github.io/portfolio/). It connects to the [QA Engineering case study](https://blvxx.github.io/portfolio/case-studies.html#qa) and documents test design, accessibility and CI evidence.
 
-[![Playwright](https://img.shields.io/badge/Playwright-UI%20Automation-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/) [![Cross-browser CI](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml/badge.svg)](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml)
+[![Playwright](https://img.shields.io/badge/Playwright-UI%20Automation-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/) [![Cross-browser CI](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml/badge.svg)](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml) [![Cross-browser CI](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml/badge.svg)](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 
 A collection of browser-testing evidence and runnable demos: the Todo Test application with Playwright regression coverage, plus the React + TypeScript Workboard SPA with Vitest domain tests and browser scenarios. The repository includes application code, manual test design, execution reports, accessibility examples and GitHub Actions quality gates.
