@@ -61,6 +61,11 @@ jobs:
         working-directory: taskboard-spa-src
         run: npm run test:e2e
 
+      - name: Publish Workboard test summary
+        if: always()
+        working-directory: taskboard-spa-src
+        run: node ../scripts/append-playwright-summary.mjs "Workboard" playwright-report/results.json
+
       - name: Upload browser traces on failure
         if: failure()
         uses: actions/upload-artifact@v4
