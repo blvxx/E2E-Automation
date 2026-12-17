@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import type { Task } from "../src/domain";
 
 const smokeTask = "QA smoke task";
 const editedTask = "QA smoke task edited";
