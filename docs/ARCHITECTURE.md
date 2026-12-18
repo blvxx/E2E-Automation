@@ -38,6 +38,6 @@ The Vite base path is `/E2E-Automation/taskboard-spa/`. Playwright preview serve
 
 The root test suite contains 20 scenarios after the current path-traversal regression addition. With three browser projects this is 60 executions per full run.
 
-Workboard contains 21 domain tests and 9 E2E scenarios after the current validation and task-capacity regression additions. The browser suite represents 27 executions across three engines.
+Workboard contains 21 domain tests and 10 E2E scenarios after the current validation, task-capacity and storage-quota regression additions. The browser suite represents 30 executions across three engines.
 
 Manual QA evidence is documented separately under `docs/`. Always distinguish manual exploratory evidence from automated CI results.
