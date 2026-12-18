@@ -112,6 +112,34 @@ test("handles corrupt local storage and recovers the sample workspace", async ({
   await expect(page.locator(".task-card")).toHaveCount(6);
 });
 
+test("keeps editing usable when browser storage quota is exhausted", async ({ page }) => {
+  await page.addInitScript(() => {
+    const originalSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "workboard-demo-v1") {
+        throw new DOMException("Quota exceeded", "QuotaExceededError");
+      }
+      return originalSetItem.call(this, key, value);
+    };
+  });
+
+  await page.goto("/");
+  const notice = page.getByRole("status");
+  await expect(notice).toContainText(
+    "Browser storage is unavailable. Changes will not persist after refresh.",
+  );
+
+  await createTask(page, "Storage limit check");
+  await expect(taskCard(page, "Storage limit check")).toHaveCount(1);
+  await expect(notice).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator(".task-card")).toHaveCount(6);
+  await expect(page.getByRole("status")).toContainText(
+    "Browser storage is unavailable. Changes will not persist after refresh.",
+  );
+});
+
 test("keeps the workspace usable at a narrow mobile viewport", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Task board" })).toBeVisible();
