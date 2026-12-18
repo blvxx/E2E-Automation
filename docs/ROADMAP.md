@@ -11,7 +11,7 @@ E2E-Automation is one of the more mature portfolio repositories: it contains two
 - Clear distinction between the root Todo test app and the Workboard SPA.
 - The root Todo app uses DOM construction and textContent for task content, includes localStorage validation and has broad keyboard/accessibility coverage.
 - The local static server restricts methods, rejects path traversal, sets MIME types and sends `nosniff`.
-- Workboard has a pure TypeScript domain layer, 20 existing unit tests, 8 E2E scenarios, storage bounds and modal keyboard/focus behavior.
+- Workboard has a pure TypeScript domain layer, 21 unit tests, 10 E2E scenarios, storage bounds, quota-failure recovery messaging and modal keyboard/focus behavior.
 - Workboard verification and Pages publication are separate jobs; the publish step consumes the verified artifact.
 - Root documentation includes manual cases, execution evidence, sample bug reports and a template.
 
