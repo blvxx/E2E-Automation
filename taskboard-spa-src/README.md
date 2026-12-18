@@ -25,7 +25,7 @@ Workboard demonstrates a small project-management workflow without a backend:
 - `src/domain.ts` contains pure task operations, validation, selectors, summary calculations and storage parsing.
 - `src/App.tsx` composes the workspace, board/list views and task editor.
 - `src/domain.test.ts` covers domain behavior with **21 Vitest tests**.
-- `e2e/workboard.spec.ts` covers **ten cross-browser scenarios**: initial render, task lifecycle, filters, persistence, corrupt storage recovery, storage-quota recovery, mobile overflow, dialog focus and JSON export.
+- `e2e/workboard.spec.ts` covers **ten cross-browser scenarios**: initial render, task lifecycle, filters, persistence, corrupt storage recovery, storage-quota recovery, mobile overflow, dialog focus, JSON export and the 1,000-task capacity limit.
 - Vite builds a static bundle under `dist/`; GitHub Actions publishes the generated files to the sibling `taskboard-spa/` directory for GitHub Pages.
 
 The task domain is deliberately separated from the UI so validation, transitions and filtering can be tested without a browser or network.
