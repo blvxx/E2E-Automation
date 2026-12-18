@@ -43,7 +43,7 @@ The Todo application has **20 Playwright scenarios**, executed in Chromium, Fire
 | Storage bounds | Normalize invalid entries; cap task count and stored payload size |
 | HTTP semantics | GET, HEAD and unsupported method handling |
 
-The latest successful cross-browser run on the previous revision (17 December 2026) passed **57/57 executions**. This branch adds an encoded path-traversal regression scenario; the expanded suite runs **60 executions** across Chromium, Firefox and WebKit. [View cross-browser CI runs](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml).
+The latest successful cross-browser run on `main` (18 December 2026) passed **60/60 executions** across Chromium, Firefox and WebKit: [run 50269714123](https://github.com/blvxx/E2E-Automation/actions/runs/50269714123). The 20 Todo scenarios include the encoded path-traversal regression. [View cross-browser CI history](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml).
 
 ## Manual QA evidence
 
@@ -87,7 +87,7 @@ A React + TypeScript task-management workspace used as a separate frontend/E2E c
 - Four workflow stages with task create/edit/delete and status transitions.
 - Project, assignee, priority, due-date and tag filters.
 - Board and list views, browser-local persistence and JSON export.
-- 21 Vitest domain tests and 10 Playwright browser scenarios, configured for Chromium, Firefox and WebKit (30 browser executions per full run).
+- 21 Vitest domain tests and 10 Playwright browser scenarios, configured for Chromium, Firefox and WebKit (30 browser executions per full run). The latest Workboard verification and publish workflow passed on `main`: [run 50269714102](https://github.com/blvxx/E2E-Automation/actions/runs/50269714102), including **30/30** browser executions.
 - GitHub Actions uses the committed npm lockfile, type-checks the code, runs domain and cross-browser regression, builds the static bundle and publishes it under `/taskboard-spa/`. The read-only verification job is separated from the write-enabled publishing job.
 
 The application is a frontend-only demo. It has no backend, authentication, cross-device sync or server-side storage; sample users and tasks are fictional.
