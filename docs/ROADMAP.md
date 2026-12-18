@@ -20,6 +20,7 @@ E2E-Automation is one of the more mature portfolio repositories: it contains two
 - Workboard now rejects impossible calendar dates in creation timestamps; checking only `Date.parse` was insufficient because some impossible dates are normalized by JavaScript.
 - Workboard creation now enforces the same 1,000-task ceiling as its persisted-data parser, preventing users from creating a collection that disappears on reload.
 - Added domain and browser regression coverage for both cases.
+- Added a browser regression for storage-quota failure: the editor remains usable, the user is warned that changes are not persisted, and reload restores the saved seed data.
 - Added an encoded path-traversal test for the root static server.
 - Added a root JavaScript syntax-check command and CI step.
 - Added repository and nested Workboard agent instructions plus architecture and roadmap documentation.
