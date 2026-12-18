@@ -87,7 +87,7 @@ A React + TypeScript task-management workspace used as a separate frontend/E2E c
 - Four workflow stages with task create/edit/delete and status transitions.
 - Project, assignee, priority, due-date and tag filters.
 - Board and list views, browser-local persistence and JSON export.
-- 20 Vitest domain tests and 8 Playwright browser scenarios, configured for Chromium, Firefox and WebKit (24 browser executions per full run).
+- 21 Vitest domain tests and 10 Playwright browser scenarios, configured for Chromium, Firefox and WebKit (30 browser executions per full run).
 - GitHub Actions uses the committed npm lockfile, type-checks the code, runs domain and cross-browser regression, builds the static bundle and publishes it under `/taskboard-spa/`. The read-only verification job is separated from the write-enabled publishing job.
 
 The application is a frontend-only demo. It has no backend, authentication, cross-device sync or server-side storage; sample users and tasks are fictional.
