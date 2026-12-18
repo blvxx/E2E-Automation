@@ -1,6 +1,6 @@
 # Repository audit and roadmap
 
-Last reviewed: 17 December 2026.
+Last reviewed: 18 December 2026.
 
 ## Current state
 
