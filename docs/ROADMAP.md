@@ -29,7 +29,7 @@ E2E-Automation is one of the more mature portfolio repositories: it contains two
 
 ### P1 — Reliability and test design
 
-- Add a real browser test for Workboard storage quota/private-mode failures and a user-visible recovery path.
+- [x] Add a real browser test for Workboard storage-quota failures and verify that the UI remains usable while clearly warning about non-persistent changes.
 - Test export content for the root Todo app, not only the download filename (Workboard already verifies JSON content).
 - Add API-like contract tests for static server MIME handling and malformed URL encoding.
 - Consider deterministic time fixtures for date-sensitive Workboard UI tests.
