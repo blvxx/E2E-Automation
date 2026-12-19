@@ -45,6 +45,13 @@ jobs:
         working-directory: taskboard-spa-src
         run: npm run typecheck
 
+      - name: Test shared CI summary helper
+        run: node --test scripts/ci-summary.test.mjs
+
+      - name: Prepare isolated JSON report directories
+        working-directory: taskboard-spa-src
+        run: mkdir -p test-results unit-test-results
+
       - name: Run domain unit tests
         working-directory: taskboard-spa-src
         run: npm test
@@ -61,14 +68,27 @@ jobs:
         working-directory: taskboard-spa-src
         run: npm run test:e2e
 
-      - name: Upload browser traces on failure
-        if: failure()
+      - name: Publish Workboard test counts to the job summary
+        if: always()
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+        run: >-
+          node scripts/write-ci-summary.mjs
+          --label "Workboard"
+          --playwright taskboard-spa-src/test-results/playwright-results.json
+          --vitest taskboard-spa-src/unit-test-results/vitest-results.json
+
+      - name: Upload Workboard HTML report and traces
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: workboard-playwright-results
-          path: taskboard-spa-src/test-results/
-          if-no-files-found: ignore
-          retention-days: 7
+          name: workboard-test-reports
+          path: |
+            taskboard-spa-src/playwright-report/
+            taskboard-spa-src/test-results/
+            taskboard-spa-src/unit-test-results/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Upload production bundle
         uses: actions/upload-artifact@v4

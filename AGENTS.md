@@ -53,7 +53,7 @@ npm test
 npx playwright install chromium firefox webkit
 ```
 
-The root Playwright suite runs three browser projects. A full green run should have 20 scenarios × 3 engines after the current regression additions.
+The root Playwright suite runs three browser projects. A full green run should have 20 scenarios × 3 engines after the current regression additions. CI publishes its actual Playwright JSON counts to the Todo job summary.
 
 ### Workboard SPA
 
@@ -67,7 +67,7 @@ npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
-Workboard's verification job type-checks, runs domain tests, builds the static bundle and runs its browser suite. The publish job only runs on pushes to main after verification succeeds.
+Workboard's verification job type-checks, runs domain tests, builds the static bundle and runs its browser suite. JSON output for the 21 Vitest tests and 10 E2E scenarios is published separately in the Workboard job summary. The publish job only runs on pushes to main after verification succeeds.
 
 ## Changes requiring tests
 
@@ -75,6 +75,7 @@ Workboard's verification job type-checks, runs domain tests, builds the static b
 - Add a domain test for validation, date, filtering, transition or persistence rules.
 - Add a server-level test for HTTP behavior and path handling.
 - Keep README scenario/test counts synchronized with actual test declarations and CI matrix.
+- CI summaries must read the generated Playwright/Vitest JSON reports, report each application separately, and never rely on hard-coded test totals. Keep the summary formatter covered by its Node built-in test suite.
 - Do not claim a browser is supported unless its Playwright project is included in CI.
 
 ## CI and release boundaries

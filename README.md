@@ -43,7 +43,7 @@ The Todo application has **20 Playwright scenarios**, executed in Chromium, Fire
 | Storage bounds | Normalize invalid entries; cap task count and stored payload size |
 | HTTP semantics | GET, HEAD and unsupported method handling |
 
-The latest successful cross-browser run on `main` (18 December 2026) passed **60/60 executions** across Chromium, Firefox and WebKit: [run 50289547339](https://github.com/blvxx/E2E-Automation/actions/runs/50289547339). The 20 Todo scenarios include the encoded path-traversal regression. [View cross-browser CI history](https://github.com/blvxx/E2E-Automation/actions/workflows/playwright.yml).
+The latest successful cross-browser run on `main` (18 December 2026) passed **60/60 executions** across Chromium, Firefox and WebKit: [run 50289547339](https://github.com/blvxx/E2E-Automation/actions/runs/50289547339). The 20 Todo scenarios include the encoded path-traversal regression. Each CI run now publishes actual passed, failed, flaky and skipped counts from Playwright JSON output; HTML reports and traces are retained as workflow artifacts. Workboard publishes its Vitest and Playwright totals separately. [View CI history](https://github.com/blvxx/E2E-Automation/actions).
 
 ## Manual QA evidence
 
@@ -60,18 +60,28 @@ On 23 November 2026, an isolated Chromium session recorded **20/20 planned cases
 
 ## Run locally
 
-Requirements: Node.js 22.12.0 or newer and npm.
+Requirements: Node.js 22.12.0 or newer and npm. The two applications use separate package manifests and lockfiles.
+
+### Todo Test app (repository root)
 
 ```bash
 npm ci
 npx playwright install chromium firefox webkit
 npm test
+npm run test:report
 ```
 
-View the HTML report:
+### Workboard SPA
 
 ```bash
-npm run test:report
+cd taskboard-spa-src
+npm ci
+npm run typecheck
+npm test
+npm run build
+npx playwright install chromium firefox webkit
+npm run test:e2e
+npx playwright show-report
 ```
 
 ## Tech stack
