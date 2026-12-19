@@ -101,20 +101,20 @@ export function renderJobSummary({
   }
 
   const lines = [
-    \`## \${title} — automated test summary\`,
+    "## " + title + " — automated test summary",
     "",
     "| Suite | Passed | Failed | Flaky | Skipped / pending | Duration |",
     "|---|---:|---:|---:|---:|---:|",
     ...rows.map((row) =>
-      \`| \${row[0]} | \${display(row[1])} | \${display(row[2])} | \${display(row[3])} | \${display(row[4])} | \${row[5]} |\`,
+      "| " + row[0] + " | " + display(row[1]) + " | " + display(row[2]) + " | " + display(row[3]) + " | " + display(row[4]) + " | " + row[5] + " |",
     ),
     "",
   ];
 
-  if (jobStatus) lines.push(\`**Workflow job status:** \${safeLabel(jobStatus)}\`, "");
+  if (jobStatus) lines.push("**Workflow job status:** " + safeLabel(jobStatus), "");
   if (warnings.length) {
     lines.push(
-      \`Report file not generated or unreadable: \${warnings.map(safeLabel).join(", ")}\`,
+      "Report file not generated or unreadable: " + warnings.map(safeLabel).join(", "),
       "",
     );
   }
