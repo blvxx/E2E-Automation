@@ -81,7 +81,7 @@ export function renderJobSummary({
       summary?.skipped ?? null,
       summary?.durationMs === null || summary?.durationMs === undefined
         ? "—"
-        : \`\${Math.round(summary.durationMs / 1000)} s\`,
+        : String(Math.round(summary.durationMs / 1000)) + " s",
     ]);
   }
 
@@ -96,7 +96,7 @@ export function renderJobSummary({
       summary?.skipped ?? null,
       summary?.durationMs === null || summary?.durationMs === undefined
         ? "—"
-        : \`\${Math.round(summary.durationMs / 1000)} s\`,
+        : String(Math.round(summary.durationMs / 1000)) + " s",
     ]);
   }
 
