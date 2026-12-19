@@ -5,10 +5,16 @@ on:
     branches: [main]
     paths:
       - "taskboard-spa-src/**"
+      - "scripts/ci-summary-lib.mjs"
+      - "scripts/ci-summary.test.mjs"
+      - "scripts/write-ci-summary.mjs"
       - ".github/workflows/taskboard-spa.yml"
   pull_request:
     paths:
       - "taskboard-spa-src/**"
+      - "scripts/ci-summary-lib.mjs"
+      - "scripts/ci-summary.test.mjs"
+      - "scripts/write-ci-summary.mjs"
       - ".github/workflows/taskboard-spa.yml"
   workflow_dispatch:
 
