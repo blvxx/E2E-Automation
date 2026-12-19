@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "taskboard-spa-src/**"
+      - "docs/DEVELOPMENT_PLAN.md"
+      - "docs/PROJECT_AUDIT.md"
       - "scripts/ci-summary-lib.mjs"
       - "scripts/ci-summary.test.mjs"
       - "scripts/write-ci-summary.mjs"
@@ -12,6 +14,8 @@ on:
   pull_request:
     paths:
       - "taskboard-spa-src/**"
+      - "docs/DEVELOPMENT_PLAN.md"
+      - "docs/PROJECT_AUDIT.md"
       - "scripts/ci-summary-lib.mjs"
       - "scripts/ci-summary.test.mjs"
       - "scripts/write-ci-summary.mjs"
