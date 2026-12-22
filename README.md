@@ -7,10 +7,6 @@
 
 A collection of browser-testing evidence and runnable demos: the Todo Test application with Playwright regression coverage, plus the React + TypeScript Workboard SPA with Vitest domain tests and browser scenarios. The repository includes application code, manual test design, execution reports, accessibility examples and GitHub Actions quality gates.
 
-<!-- PROFILE_CARD_START -->
-<!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
-<!-- PROFILE_CARD_END -->
-
 **[Live application](https://blvxx.github.io/E2E-Automation/)** · **[Latest CI runs](https://github.com/blvxx/E2E-Automation/actions)** · **[Test execution report](docs/test-execution-report.md)**
 
 ## Application behavior
@@ -105,7 +101,6 @@ The application is a frontend-only demo. It has no backend, authentication, cros
 ## Project boundaries
 
 This is an independent portfolio practice project, not a commercial client delivery. It demonstrates test design, accessibility improvements, browser automation and reporting; it is not presented as a production task-management service.
-
 
 ## Repository layout
 
